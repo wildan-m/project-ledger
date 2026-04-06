@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <a href="/projects/<%= project.id %>" class="breadcrumb">&larr; <%= project.name %></a>
+    <h1>Add Expense</h1>
+  </div>
+</div>
+
+<form action="/expenses" method="POST" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="project_id" value="<%= project.id %>">
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="category">Category <span class="required">*</span></label>
+      <select id="category" name="category" required class="form-control">
+        <option value="">Select a category...</option>
+        <% categories.forEach(function(cat) { %>
+          <option value="<%= cat %>"><%= cat %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="amount">Amount ($) <span class="required">*</span></label>
+      <input type="number" id="amount" name="amount" required min="0.01" step="0.01" placeholder="0.00" class="form-control">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="expense_date">Date <span class="required">*</span></label>
+      <input type="date" id="expense_date" name="expense_date" required
+             value="<%= new Date().toISOString().split('T')[0] %>" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label for="vendor">Vendor</label>
+      <input type="text" id="vendor" name="vendor" placeholder="e.g. Amazon Web Services" class="form-control">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="subcontractor_id">Subcontractor</label>
+    <select id="subcontractor_id" name="subcontractor_id" class="form-control">
+      <option value="">No subcontractor (direct expense)</option>
+      <% subcontractors.forEach(function(sub) { %>
+        <option value="<%= sub.id %>"><%= sub.name %><%= sub.role ? ` — ${sub.role}` : '' %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3" placeholder="What was this expense for?" class="form-control"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="receipt">Receipt Image</label>
+    <input type="file" id="receipt" name="receipt" accept="image/*,.pdf" class="form-control form-control--file">
+    <small class="form-hint">Upload a receipt image (JPG, PNG, GIF, WebP) or PDF. Max 10 MB.</small>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">Save Expense</button>
+    <a href="/projects/<%= project.id %>" class="btn btn--secondary">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

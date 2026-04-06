@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — ProjectLedger</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/projects" class="nav-brand">
+        <span class="brand-icon">&#9670;</span> ProjectLedger
+      </a>
+      <div class="nav-links">
+        <a href="/projects" class="nav-link">Projects</a>
+        <a href="/projects/new" class="nav-link">New Project</a>
+        <a href="/reports" class="nav-link">Dashboard</a>
+        <a href="/reports/export" class="nav-link nav-link--export">Export CSV</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <% if (locals.flash && flash) { %>
+      <div class="alert alert--<%= flashType %>">
+        <%= flash %>
+      </div>
+    <% } %>

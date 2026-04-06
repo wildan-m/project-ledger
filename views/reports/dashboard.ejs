@@ -1,0 +1,147 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h1>Financial Dashboard</h1>
+  <div class="page-actions">
+    <a href="/reports/export" class="btn btn--primary btn--sm">Export All Expenses (CSV)</a>
+  </div>
+</div>
+
+<!-- Overall stats -->
+<div class="stats-row">
+  <div class="stat-card stat-card--primary">
+    <span class="stat-label">Total Projects</span>
+    <span class="stat-value"><%= stats.projectCount %></span>
+    <span class="stat-sub"><%= stats.activeProjectCount %> active</span>
+  </div>
+  <div class="stat-card stat-card--success">
+    <span class="stat-label">Total Budget</span>
+    <span class="stat-value">$<%= stats.totalBudget.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></span>
+  </div>
+  <div class="stat-card stat-card--warning">
+    <span class="stat-label">Total Spent</span>
+    <span class="stat-value">$<%= stats.totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></span>
+    <span class="stat-sub"><%= stats.expenseCount %> expenses</span>
+  </div>
+  <div class="stat-card <%= stats.budgetRemaining < 0 ? 'stat-card--danger' : '' %>">
+    <span class="stat-label">Budget Remaining</span>
+    <span class="stat-value">$<%= stats.budgetRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></span>
+    <% if (stats.totalBudget > 0) { %>
+      <span class="stat-sub"><%= ((stats.totalSpent / stats.totalBudget) * 100).toFixed(1) %>% utilized</span>
+    <% } %>
+  </div>
+</div>
+
+<!-- Spending by category -->
+<div class="dashboard-grid">
+  <div class="section">
+    <h2>Spending by Category</h2>
+    <% if (categoryBreakdown.length > 0) { %>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Total Spent</th>
+              <th>Expenses</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% categoryBreakdown.forEach(function(cat) { %>
+              <tr>
+                <td><span class="badge badge--category"><%= cat.category %></span></td>
+                <td>$<%= cat.total.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></td>
+                <td><%= cat.count %></td>
+                <td>
+                  <% const share = stats.totalSpent > 0 ? (cat.total / stats.totalSpent * 100) : 0; %>
+                  <div class="share-bar">
+                    <div class="share-bar-fill" style="width: <%= share %>%"></div>
+                    <span class="share-label"><%= share.toFixed(1) %>%</span>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <p class="text-muted">No expenses recorded yet.</p>
+    <% } %>
+  </div>
+
+  <div class="section">
+    <h2>Monthly Spending Trend</h2>
+    <% if (monthlySpending.length > 0) { %>
+      <% const maxMonthly = Math.max(...monthlySpending.map(m => m.total)); %>
+      <div class="monthly-chart">
+        <% monthlySpending.forEach(function(m) { %>
+          <div class="monthly-bar-row">
+            <span class="monthly-label"><%= m.month %></span>
+            <div class="monthly-bar-track">
+              <div class="monthly-bar-fill" style="width: <%= maxMonthly > 0 ? (m.total / maxMonthly * 100) : 0 %>%"></div>
+            </div>
+            <span class="monthly-amount">$<%= m.total.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></span>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="text-muted">No monthly data available yet.</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Per-project breakdown -->
+<div class="section">
+  <h2>Project Breakdown</h2>
+  <% if (projects.length > 0) { %>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Client</th>
+            <th>Budget</th>
+            <th>Spent</th>
+            <th>Remaining</th>
+            <th>Utilization</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% projects.forEach(function(p) { %>
+            <% const pRemaining = p.budget - p.total_spent; %>
+            <% const pUtil = p.budget > 0 ? (p.total_spent / p.budget * 100) : 0; %>
+            <tr>
+              <td><a href="/projects/<%= p.id %>"><strong><%= p.name %></strong></a></td>
+              <td><%= p.client_name %></td>
+              <td>$<%= p.budget.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></td>
+              <td>$<%= p.total_spent.toLocaleString('en-US', { minimumFractionDigits: 2 }) %></td>
+              <td class="<%= pRemaining < 0 ? 'text-danger' : '' %>">
+                $<%= pRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 }) %>
+              </td>
+              <td>
+                <div class="budget-bar budget-bar--sm">
+                  <div class="budget-bar-fill<%= pUtil >= 90 ? ' budget-bar-fill--danger' : pUtil >= 70 ? ' budget-bar-fill--warning' : '' %>"
+                       style="width: <%= Math.min(pUtil, 100) %>%"></div>
+                </div>
+                <small><%= pUtil.toFixed(1) %>%</small>
+              </td>
+              <td>
+                <span class="badge badge--<%= p.status === 'approved' ? 'success' : 'info' %>"><%= p.status %></span>
+              </td>
+              <td>
+                <a href="/reports/export?project_id=<%= p.id %>" class="btn btn--link btn--xs">CSV</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="text-muted">No projects created yet.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

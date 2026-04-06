@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h1>Projects</h1>
+  <a href="/projects/new" class="btn btn--primary">+ New Project</a>
+</div>
+
+<% if (projects.length === 0) { %>
+  <div class="empty-state">
+    <h2>No projects yet</h2>
+    <p>Create your first project to start tracking expenses and budgets.</p>
+    <a href="/projects/new" class="btn btn--primary">Create Project</a>
+  </div>
+<% } else { %>
+  <div class="card-grid">
+    <% projects.forEach(function(project) { %>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <a href="/projects/<%= project.id %>"><%= project.name %></a>
+          </h3>
+          <span class="badge badge--<%= project.status === 'approved' ? 'success' : 'info' %>">
+            <%= project.status %>
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="card-client"><strong>Client:</strong> <%= project.client_name %></p>
+          <% if (project.description) { %>
+            <p class="card-desc"><%= project.description.substring(0, 120) %><%= project.description.length > 120 ? '...' : '' %></p>
+          <% } %>
+
+          <div class="budget-bar-container">
+            <div class="budget-labels">
+              <span>$<%= project.total_spent.toLocaleString('en-US', { minimumFractionDigits: 2 }) %> spent</span>
+              <span>$<%= project.budget.toLocaleString('en-US', { minimumFractionDigits: 2 }) %> budget</span>
+            </div>
+            <div class="budget-bar">
+              <% const pct = project.budget > 0 ? Math.min((project.total_spent / project.budget) * 100, 100) : 0; %>
+              <div class="budget-bar-fill<%= pct >= 90 ? ' budget-bar-fill--danger' : pct >= 70 ? ' budget-bar-fill--warning' : '' %>" style="width: <%= pct %>%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="/projects/<%= project.id %>" class="btn btn--sm btn--secondary">View Details</a>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

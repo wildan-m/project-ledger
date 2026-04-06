@@ -1,0 +1,26 @@
+{
+  "name": "project-ledger",
+  "version": "1.0.0",
+  "description": "Freelance project expense tracker with budget management, receipt uploads, and financial reporting",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "keywords": [
+    "freelance",
+    "project-management",
+    "expense-tracker",
+    "budget",
+    "invoicing",
+    "receipts"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}
